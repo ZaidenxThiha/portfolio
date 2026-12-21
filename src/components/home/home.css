@@ -336,6 +336,13 @@
   .hp-notes { columns: 1; }
   .hp-contact > .hp-foot { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 }
+@media (max-width: 900px) and (max-height: 740px) {
+  .hp-hero-paper i { height: calc(4rem + 27svh); }
+  .hp-hero-sheet { padding-top: 4rem; }
+  .hp-slot-hero { height: 26svh; }
+  .hp-hero h1 { font-size: clamp(2.3rem, 10.5vw, 4rem); }
+  .hp-lede { margin-top: var(--space-md); font-size: 1rem; }
+}
 @media (max-width: 900px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .hp-callout.is-on:not(.is-latest) { opacity: 0; transform: translateY(-1rem); }
 }
