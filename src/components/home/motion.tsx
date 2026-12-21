@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
@@ -144,11 +144,14 @@ export function SortHeading({ children }: { children: string }) {
     <h2 className="hp-title" aria-label={children}>
       <span ref={ref} aria-hidden="true">
         {children.split(" ").map((word, w) => (
-          <span key={w}>
-            {Array.from(word, (letter, l) => (
-              <i key={l}>{letter}</i>
-            ))}{" "}
-          </span>
+          // The space sits outside the word so long titles can wrap there.
+          <Fragment key={w}>
+            <span>
+              {Array.from(word, (letter, l) => (
+                <i key={l}>{letter}</i>
+              ))}
+            </span>{" "}
+          </Fragment>
         ))}
       </span>
     </h2>
