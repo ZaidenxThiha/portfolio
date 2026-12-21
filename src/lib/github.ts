@@ -35,7 +35,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "523K0073_523K0078_Midterm": "Comparing Multi-Layer Perceptrons and Recurrent Networks (RNNs).",
   Skipgram_MIdtermProject: "Skip-gram word2vec word-embedding model.",
   DIP_final: "Digital Image Processing final project.",
-  SE_final_project: "Electronics online store — software-engineering project.",
+  SE_final_project: "Electronics online store, a software-engineering project.",
 };
 
 export async function getFeaturedRepos(): Promise<RepoCard[]> {

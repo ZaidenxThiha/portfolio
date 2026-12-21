@@ -8,8 +8,6 @@ import { PROJECTS } from "@/lib/portfolio";
 import { Cover } from "./Covers";
 import { InView, SectionHeading, clamp01 } from "./motion";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
 export function Work({ repos }: { repos: RepoCard[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -61,7 +59,7 @@ export function Work({ repos }: { repos: RepoCard[] }) {
   return (
     <section id="work" className="hp-sheet hp-work">
       <div className="hp-wrap">
-        <SectionHeading tag="Selected" title="Work" />
+        <SectionHeading>Selected work</SectionHeading>
       </div>
 
       <div ref={trackRef} className="hp-track" role="region" aria-label="Projects" tabIndex={0}>
@@ -69,8 +67,8 @@ export function Work({ repos }: { repos: RepoCard[] }) {
           <article key={project.title} className="hp-slide" data-current={i === index}>
             <Cover index={i} />
             <div className="hp-slide-body">
-              {project.meta && <p className="hp-meta">{project.meta}</p>}
               <h3>{project.title}</h3>
+              {project.meta && <p className="hp-meta">{project.meta}</p>}
               <ul>
                 {project.points.map((point) => (
                   <li key={point}>{point}</li>
@@ -101,9 +99,7 @@ export function Work({ repos }: { repos: RepoCard[] }) {
           <ArrowLeft size={20} />
         </button>
         <span aria-live="polite">
-          {pad(index + 1)}
-          <i style={{ ["--at" as string]: (index + 1) / PROJECTS.length }} />
-          {pad(PROJECTS.length)}
+          {index + 1} of {PROJECTS.length}
         </span>
         <button
           type="button"

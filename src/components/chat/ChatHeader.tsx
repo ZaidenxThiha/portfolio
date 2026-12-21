@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { HeroMemoji } from "@/components/HeroMemoji";
+import { AvatarBust } from "@/components/home/Avatar";
 
-/** Chat top bar with the same transparent, interactive Memoji as the portfolio. */
+/** Chat top bar with the same transparent, 3D character as the portfolio. */
 export function ChatHeader() {
   return (
     <header className="relative px-4 pt-4 pb-1 sm:px-6 sm:pt-5">
@@ -18,8 +18,8 @@ export function ChatHeader() {
           Ask Thiha
         </span>
       </div>
-      <div className="-mt-3 sm:-mt-5">
-        <HeroMemoji variant="chat" />
+      <div className="-mt-6 border-b border-neutral-200">
+        <AvatarBust />
       </div>
     </header>
   );

@@ -5,8 +5,15 @@ export function Skills() {
   return (
     <section id="skills" className="hp-sheet hp-skills">
       <div className="hp-wrap">
-        <SectionHeading tag="Toolbox" title="Skills" />
-        <InView className="hp-levels hp-panel liquid-glass">
+        <SectionHeading>Skills</SectionHeading>
+
+        <ul className="hp-focus" aria-label="AI and data focus">
+          {FOCUS_SKILLS.map((skill) => (
+            <li key={skill}>{skill}</li>
+          ))}
+        </ul>
+
+        <InView className="hp-levels">
           {CORE_SKILLS.map((skill, row) => (
             <div key={skill.name}>
               <span>{skill.name}</span>
@@ -15,7 +22,7 @@ export function Skills() {
                   <i
                     key={pip}
                     className={pip <= skill.level ? "is-full" : undefined}
-                    style={{ transitionDelay: `${row * 70 + pip * 60}ms` }}
+                    style={{ transitionDelay: `${row * 40 + pip * 30}ms` }}
                   />
                 ))}
               </span>
@@ -23,23 +30,12 @@ export function Skills() {
           ))}
         </InView>
 
-        <h3 className="hp-sub">AI &amp; data focus</h3>
-        <InView className="hp-focus">
-          {FOCUS_SKILLS.map((skill, i) => (
-            <span key={skill} className="liquid-glass" style={{ transitionDelay: `${i * 60}ms` }}>
-              {skill}
-            </span>
-          ))}
-        </InView>
-
         <h3 className="hp-sub">Beyond work</h3>
-        <InView className="hp-notes">
-          {FUN.map((note, i) => (
-            <p key={note} style={{ transitionDelay: `${i * 80}ms` }}>
-              {note}
-            </p>
+        <ul className="hp-notes">
+          {FUN.map((note) => (
+            <li key={note}>{note}</li>
           ))}
-        </InView>
+        </ul>
       </div>
     </section>
   );

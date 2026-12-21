@@ -1,4 +1,4 @@
-import { Gabarito, Martian_Mono } from "next/font/google";
+import { Gabarito } from "next/font/google";
 import { FluidCursor } from "@/components/FluidCursor";
 import { Avatar } from "@/components/home/Avatar";
 import { Contact } from "@/components/home/Contact";
@@ -11,15 +11,14 @@ import { getFeaturedRepos } from "@/lib/github";
 import "@/components/home/home.css";
 
 const display = Gabarito({ variable: "--hp-display", subsets: ["latin"] });
-const mono = Martian_Mono({ variable: "--hp-mono", subsets: ["latin"] });
 
 export default async function Home() {
   const repos = await getFeaturedRepos();
   return (
-    <main className={`hp ${display.variable} ${mono.variable}`}>
+    <main className={`hp ${display.variable}`}>
       <SiteNav />
       <div className="hp-fluid">
-        <FluidCursor />
+        <FluidCursor tone="blue" />
       </div>
       <Avatar />
       <HeroStage />

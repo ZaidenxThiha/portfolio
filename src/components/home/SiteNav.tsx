@@ -10,7 +10,7 @@ const LINKS = [
   { id: "contact", label: "Contact" },
 ];
 
-/** Glass pill that follows the page; the gradient marker slides to the current section. */
+/** Glass pill that follows the page; the dark marker slides to the current section. */
 export function SiteNav() {
   const [active, setActive] = useState<string | null>(null);
   const markerRef = useRef<HTMLSpanElement>(null);
@@ -42,15 +42,17 @@ export function SiteNav() {
     };
   }, []);
 
+  // The dark copy of the row is clipped to the current link, so the marker slides
+  // and the text changes colour exactly at its edge.
   useEffect(() => {
     const place = () => {
-      const marker = markerRef.current;
+      const row = markerRef.current;
+      if (!row) return;
       const link = active ? linkRefs.current[active] : null;
-      if (!marker) return;
-      marker.style.opacity = link ? "1" : "0";
+      row.style.opacity = link ? "1" : "0";
       if (!link) return;
-      marker.style.width = `${link.offsetWidth}px`;
-      marker.style.transform = `translateX(${link.offsetLeft}px)`;
+      const right = row.offsetWidth - link.offsetLeft - link.offsetWidth;
+      row.style.clipPath = `inset(${link.offsetTop}px ${right}px ${link.offsetTop}px ${link.offsetLeft}px round 99px)`;
     };
     place();
     window.addEventListener("resize", place);
@@ -59,7 +61,6 @@ export function SiteNav() {
 
   return (
     <nav aria-label="Primary" className="hp-nav">
-      <span ref={markerRef} className="hp-nav-marker" aria-hidden="true" />
       {LINKS.map(({ id, label }) => (
         <a
           key={id}
@@ -72,6 +73,11 @@ export function SiteNav() {
           {label}
         </a>
       ))}
+      <span ref={markerRef} className="hp-nav-marker" aria-hidden="true">
+        {LINKS.map(({ id, label }) => (
+          <span key={id}>{label}</span>
+        ))}
+      </span>
     </nav>
   );
 }

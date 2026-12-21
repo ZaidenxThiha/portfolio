@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { BriefcaseBusiness, UserRound } from "lucide-react";
 import { ChatInput } from "@/components/ChatInput";
-import { Wordmark } from "@/components/Wordmark";
 import { FOCUS_SKILLS } from "@/lib/portfolio";
 import { AvatarSlot } from "./Avatar";
 import { Decode, clamp01, useReducedMotion } from "./motion";
@@ -26,7 +23,7 @@ const CALLOUTS = [
   { title: "Focus", lines: FOCUS_SKILLS, at: 0.52 },
   {
     title: "Building now",
-    lines: ["POS financial systems for two schools", "2026 – Present"],
+    lines: ["POS financial systems for two schools, since 2026"],
     at: 0.74,
   },
 ];
@@ -66,8 +63,7 @@ export function HeroStage() {
       sceneState.scan = current.scan;
       root.style.setProperty("--lift", current.lift.toFixed(4));
       if (countRef.current) {
-        const percent = Math.round(clamp01(current.scan / 0.9) * 100);
-        countRef.current.textContent = String(percent).padStart(3, "0");
+        countRef.current.textContent = `${Math.round(clamp01(current.scan / 0.9) * 100)}%`;
       }
       setStep(CALLOUTS.filter((c) => current.scan >= c.at).length);
     };
@@ -102,89 +98,40 @@ export function HeroStage() {
     };
   }, [reduced]);
 
-  // Floating tiles drift against the pointer at different depths.
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero || reduced || !window.matchMedia("(pointer: fine)").matches) return;
-    const onMove = (event: PointerEvent) => {
-      hero.style.setProperty("--px", (event.clientX / window.innerWidth - 0.5).toFixed(3));
-      hero.style.setProperty("--py", (event.clientY / window.innerHeight - 0.5).toFixed(3));
-    };
-    hero.addEventListener("pointermove", onMove, { passive: true });
-    return () => hero.removeEventListener("pointermove", onMove);
-  }, [reduced]);
-
   return (
     <div ref={rootRef} className="hp-scene">
       <section ref={heroRef} className="hp-hero" id="top">
-        <div className="hp-hero-paper" aria-hidden="true" />
+        <div className="hp-hero-paper" aria-hidden="true"><i /></div>
         <div className="hp-hero-sheet">
           <header className="hp-bar">
             <a href="#top">
-              Thiha Aung<span>.</span>
+              Thiha Aung
             </a>
             <a href="https://github.com/ZaidenxThiha" target="_blank" rel="noopener noreferrer">
               GitHub
             </a>
           </header>
 
-          <Wordmark />
-
           <div className="hp-hero-copy">
-            <p className="hp-chip">
-              <i aria-hidden="true" /> Open to AI &amp; data opportunities
-            </p>
-            <p className="hp-tag hp-role">
-              <Decode text="Hey, I'm Thiha" active />
-            </p>
             <h1>
-              <span className="hp-mask"><span>AI Engineer</span></span>{" "}
-              <span className="hp-mask"><span className="hp-gradient">&amp; Data Analyst</span></span>
+              <span className="hp-mask"><span>Thiha Aung,</span></span>{" "}
+              <span className="hp-mask"><span>AI engineer</span></span>{" "}
+              <span className="hp-mask"><span>&amp; data analyst</span></span>
             </h1>
             <p className="hp-lede">
-              I turn messy data and real-world problems into practical machine-learning
-              tools, dashboards, and dependable software.
+              I turn messy data into practical machine-learning tools, dashboards and
+              dependable software.
             </p>
             <div className="hp-actions">
-              <a href="#work">
-                <BriefcaseBusiness size={17} aria-hidden="true" /> View my work
-              </a>
-              <a href="#profile" className="liquid-glass">
-                <UserRound size={17} aria-hidden="true" /> About me
-              </a>
+              <a href="#work">View my work</a>
+              <a href="#profile">About me</a>
             </div>
             <div className="hp-ask">
-              <span className="hp-memoji" aria-hidden="true">
-                <Image src="/images/memoji/portrait-hq.png" alt="" width={72} height={72} />
-                <Image src="/images/memoji/portrait-wink.png" alt="" width={72} height={72} />
-              </span>
-              <div>
-                <p>Or ask my portfolio assistant</p>
-                <ChatInput />
-              </div>
+              <ChatInput />
             </div>
           </div>
 
-          <div className="hp-hero-figure">
-            <div className="hp-tile hp-tile-bars" aria-hidden="true">
-              {[42, 68, 54, 88, 73].map((height, i) => (
-                <i key={height} style={{ height: `${height}%`, animationDelay: `${i * -0.7}s` }} />
-              ))}
-            </div>
-            <div className="hp-tile hp-tile-code" aria-hidden="true">
-              <b>model</b>.fit(X, y)
-              <br />
-              <b>model</b>.explain()
-              <em />
-            </div>
-            <div className="hp-tile hp-tile-curve" aria-hidden="true">
-              <svg viewBox="0 0 120 70" fill="none">
-                <path d="M6 64 114 6" strokeDasharray="3 5" />
-                <path d="M6 64C14 22 40 9 114 6" pathLength={1} />
-              </svg>
-            </div>
-            <AvatarSlot name="hero" className="hp-slot-hero" />
-          </div>
+          <AvatarSlot name="hero" className="hp-slot-hero" />
         </div>
       </section>
 
@@ -193,8 +140,8 @@ export function HeroStage() {
         <div className="hp-stage-pin">
           <div className="hp-grid" aria-hidden="true" />
           <div className="hp-scanner" data-avatar="stage" aria-hidden="true">
-            <div className="hp-base"><i /><i /><i /></div>
-            <span ref={countRef} className="hp-count">000</span>
+            <div className="hp-base"><i /><i /></div>
+            <span ref={countRef} className="hp-count">0%</span>
           </div>
           {CALLOUTS.map((callout, i) => (
             <div

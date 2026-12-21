@@ -227,7 +227,7 @@ export function createCharacter(): Character {
     return material;
   };
 
-  // Hologram: contour lines by height, bright silhouettes, blue to pink from head to feet.
+  // Hologram: contour lines by height, bright silhouettes, in the brand blue.
   const hologram = new THREE.ShaderMaterial({
     uniforms,
     transparent: true,
@@ -249,8 +249,7 @@ export function createCharacter(): Character {
         float s = h * 74.0;
         float line = 1.0 - smoothstep(0.0, 1.5, abs(fract(s) - 0.5) / fwidth(s));
         float edge = smoothstep(0.06, 0.0, (vWorld.y - uBeam) / uTall);
-        vec3 tone = mix(vec3(1.0, 0.42, 0.78), vec3(0.55, 0.45, 1.0), smoothstep(0.0, 0.5, h));
-        tone = mix(tone, vec3(0.3, 0.72, 1.0), smoothstep(0.45, 1.0, h));
+        vec3 tone = mix(vec3(0.12, 0.42, 1.0), vec3(0.42, 0.72, 1.0), h);
         float glow = rim * 1.1 + line * 0.5 + edge;
         gl_FragColor = vec4(tone * (0.55 + glow) + edge * 0.4, clamp(0.16 + glow, 0.0, 1.0));
         #include <colorspace_fragment>
@@ -417,7 +416,7 @@ export function createCharacter(): Character {
   const glasses = new THREE.Group();
   glasses.position.set(0, 0.022, 0.372);
   skull.add(glasses);
-  const lens = solid("#c9b7e8", 0.08, { transparent: true, opacity: 0.2 });
+  const lens = solid("#cfe0f5", 0.08, { transparent: true, opacity: 0.09 });
   for (const s of [-1, 1]) {
     const shape = roundedRect(0.108, 0.073, 0.035);
     const rim = new THREE.CatmullRomCurve3(

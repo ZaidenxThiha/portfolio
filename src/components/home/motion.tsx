@@ -51,13 +51,12 @@ export function InView({
   );
 }
 
-/** Section title: the tag wipes in, then the title rises out of a mask. */
-export function SectionHeading({ tag, title }: { tag: string; title: string }) {
+/** Section title that rises out of a mask once. */
+export function SectionHeading({ children }: { children: string }) {
   return (
     <InView className="hp-heading">
-      <span className="hp-tag">{tag}</span>
       <h2 className="hp-mask">
-        <span>{title}</span>
+        <span>{children}</span>
       </h2>
     </InView>
   );

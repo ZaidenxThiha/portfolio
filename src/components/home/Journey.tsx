@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { EDUCATION, EXPERIENCE, type TimelineItem } from "@/lib/portfolio";
-import { InView, SectionHeading, clamp01 } from "./motion";
+import { SectionHeading, clamp01 } from "./motion";
 
 function Track({ title, items }: { title: string; items: TimelineItem[] }) {
   const ref = useRef<HTMLOListElement>(null);
@@ -32,19 +32,19 @@ function Track({ title, items }: { title: string; items: TimelineItem[] }) {
   }, []);
 
   return (
-    <div className="hp-panel liquid-glass">
+    <div>
       <h3>{title}</h3>
       <ol ref={ref} className="hp-line">
         {items.map((item) => (
           <li key={`${item.title}-${item.org}`}>
-            <InView className="hp-stop">
-              {item.period && <p className="hp-meta">{item.period}</p>}
+            <div className="hp-stop">
               <h4>{item.title}</h4>
               <p className="hp-org">{item.org}</p>
+              {item.period && <p className="hp-meta">{item.period}</p>}
               {item.points.map((point) => (
                 <p key={point}>{point}</p>
               ))}
-            </InView>
+            </div>
           </li>
         ))}
       </ol>
@@ -56,7 +56,7 @@ export function Journey() {
   return (
     <section id="journey" className="hp-sheet hp-journey">
       <div className="hp-wrap">
-        <SectionHeading tag="Mandalay to Saigon" title="Journey" />
+        <SectionHeading>From Mandalay to Saigon</SectionHeading>
         <div className="hp-tracks">
           <Track title="Experience" items={EXPERIENCE} />
           <Track title="Education" items={EDUCATION} />

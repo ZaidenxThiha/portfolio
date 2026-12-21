@@ -9,7 +9,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { Hero } from "@/components/Hero";
-import { HeroMemoji } from "@/components/HeroMemoji";
+import { AvatarBust } from "@/components/home/Avatar";
 import { ChatInput } from "@/components/ChatInput";
 import { Wordmark } from "@/components/Wordmark";
 import { Reveal } from "@/components/Reveal";
@@ -93,7 +93,7 @@ export function PortfolioShell({ repos }: { repos: RepoCard[] }) {
             </div>
           </div>
           <div className="order-1 min-w-0 animate-fade-up [animation-delay:80ms] lg:order-2">
-            <HeroMemoji />
+            <AvatarBust className="sm:h-80 sm:w-96" />
           </div>
         </div>
 

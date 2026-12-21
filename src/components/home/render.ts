@@ -6,6 +6,7 @@ import { sceneState } from "./scene-state";
 type Pose = [number, number, number, number, number, number];
 // right shoulder z, x, right elbow z, left shoulder z, x, left elbow z
 const WAVE: Pose = [-0.95, 0, -1.75, 0.2, 0, -0.12];
+const REST: Pose = [-0.24, 0, 0.1, 0.78, 0, -1.75]; // left hand on the hip
 const STAND: Pose = [-0.24, 0, 0.1, 0.24, 0, -0.1];
 
 const smooth = THREE.MathUtils.smoothstep;
@@ -13,7 +14,7 @@ const mix = THREE.MathUtils.lerp;
 
 /**
  * Draws one character on a page-wide canvas. It stands in whichever `[data-avatar]`
- * slot is on screen, and drops from the hero slot into the scanner as the hero leaves.
+ * slot is on screen (or the `bust` slot on other pages), and drops from the hero slot into the scanner as the hero leaves.
  */
 export function mountCharacter(canvas: HTMLCanvasElement, still: boolean) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -27,7 +28,7 @@ export function mountCharacter(canvas: HTMLCanvasElement, still: boolean) {
   scene.environmentIntensity = 0.75;
   const key = new THREE.DirectionalLight("#fff3e6", 2.1);
   key.position.set(-3, 3, 9);
-  const rim = new THREE.DirectionalLight("#9a7bff", 2.6);
+  const rim = new THREE.DirectionalLight("#bcd9ff", 2);
   rim.position.set(5, 3, -4);
   scene.add(key, rim);
 
@@ -50,6 +51,8 @@ export function mountCharacter(canvas: HTMLCanvasElement, still: boolean) {
   const pose = [...WAVE] as Pose;
   let nextBlink = 2500;
   let frame = 0;
+  let arrivedAt = "";
+  let arrived = 0;
   let last = 0;
   let width = 0;
   let height = 0;
@@ -69,24 +72,26 @@ export function mountCharacter(canvas: HTMLCanvasElement, still: boolean) {
     const hero = slot("hero");
     const stage = slot("stage");
     const contact = slot("contact");
-    if (!hero || !stage || !contact) return;
+    const bust = slot("bust");
+    const standing = bust ?? (contact && contact.top < height ? contact : undefined);
+    if (!standing && (!hero || !stage)) return;
 
-    const inContact = contact.top < height;
-    const lift = still ? Number(stage.top < height * 0.45) : sceneState.lift;
+    const lift = still ? Number(!!stage && stage.top < height * 0.45) : sceneState.lift;
     const scan = still ? 0.5 : sceneState.scan;
-    const visible = inContact || hero.bottom > 0 || stage.bottom > 0;
+    const visible = !!standing || (hero && hero.bottom > 0) || (stage && stage.bottom > 0);
     canvas.style.visibility = visible ? "visible" : "hidden";
     if (!visible) return;
 
     // Stand in the slot: feet on its bottom edge, scaled to its height.
     const drop = smooth(lift, 0.05, 0.95);
-    const box = inContact
-      ? { x: contact.left + contact.width / 2, y: contact.bottom, h: contact.height }
-      : {
-          x: mix(hero.left + hero.width / 2, stage.left + stage.width / 2, drop),
-          y: mix(hero.bottom, stage.bottom, drop),
-          h: mix(hero.height, stage.height, drop),
-        };
+    const from = standing ?? hero!;
+    const to = standing ?? stage!;
+    const origin = canvas.getBoundingClientRect();
+    const box = {
+      x: mix(from.left + from.width / 2, to.left + to.width / 2, drop) - origin.left,
+      y: mix(from.bottom, to.bottom, drop) - origin.top,
+      h: mix(from.height, to.height, drop),
+    };
     const unit = viewHeight / height;
     const { group, head, torso, eyes, right, left } = figure;
     const scale = (box.h * unit) / HEIGHT;
@@ -102,16 +107,23 @@ export function mountCharacter(canvas: HTMLCanvasElement, still: boolean) {
     look.y += (look.ty - look.y) * ease;
 
     // One full turn on the way down, then a slow sway in the scanner.
-    const falling = inContact ? 0 : Math.sin(drop * Math.PI);
-    group.rotation.y = inContact
+    const falling = standing ? 0 : Math.sin(drop * Math.PI);
+    group.rotation.y = standing
       ? look.x * 0.2
       : -0.22 * (1 - drop) + drop * Math.PI * 2 + drop * Math.sin(t * 0.6) * 0.28 + look.x * 0.15;
     group.rotation.z = falling * 0.22;
 
-    const waving = inContact || drop < 0.3;
-    const goal = waving ? WAVE : STAND;
+    // He waves when he arrives and when clicked, then rests.
+    const place = standing ? "standing" : drop < 0.3 ? "hero" : "stage";
+    if (place !== arrivedAt) {
+      arrivedAt = place;
+      arrived = now;
+    }
+    const waving =
+      place !== "stage" && (still || now - arrived < 4800 || now - sceneState.hop < 3200);
+    const goal = waving ? WAVE : place === "stage" ? STAND : REST;
     for (let i = 0; i < pose.length; i++) pose[i] = still ? goal[i] : mix(pose[i], goal[i], ease);
-    const wag = waving ? Math.sin(t * 7) * 0.2 * smooth(Math.sin(t * 0.9), -0.3, 0.4) : 0;
+    const wag = waving ? Math.sin(t * 7) * 0.2 : 0;
     const flail = falling * Math.sin(t * 11) * 0.35;
     right[0].rotation.set(pose[1], 0, pose[0] - falling * 0.9 + flail);
     right[1].rotation.z = pose[2] + wag;
@@ -127,7 +139,7 @@ export function mountCharacter(canvas: HTMLCanvasElement, still: boolean) {
     eyes.scale.y = !still && untilBlink < 150 ? 0.12 : 1;
 
     // The beam travels from just above the hair down to the shoes.
-    const scanning = !inContact && drop > 0.6;
+    const scanning = !standing && drop > 0.6;
     const beam = scanning ? mix(1.03, -0.02, Math.min(scan / 0.9, 1)) : 2;
     const beamY = group.position.y + beam * HEIGHT * scale;
     figure.setBeam(beamY);
@@ -147,8 +159,8 @@ export function mountCharacter(canvas: HTMLCanvasElement, still: boolean) {
     frame = requestAnimationFrame(draw);
   };
   const onMove = (event: PointerEvent) => {
-    look.tx = (event.clientX / width - 0.5) * 2;
-    look.ty = (event.clientY / height - 0.45) * 2;
+    look.tx = (event.clientX / window.innerWidth - 0.5) * 2;
+    look.ty = (event.clientY / window.innerHeight - 0.45) * 2;
   };
 
   const observer = new ResizeObserver(() => {

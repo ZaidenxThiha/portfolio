@@ -27,7 +27,7 @@ export const ABOUT = {
   status: "Final-year Computer Science student",
   location: "Ho Chi Minh City, Vietnam",
   summary:
-    "Final-year Computer Science student at Ton Duc Thang University and an aspiring AI Engineer & Data Analyst based in Ho Chi Minh City. I started out as a Technical Engineer — diagnosing hardware, software, and network issues and keeping systems running with minimal downtime — and in 2026 I built two POS financial systems for Thazin & Cherry English Centre and EDUbridge Private School. I’m now channeling that problem-solving mindset into machine learning, data analysis, and AI-powered tools.",
+    "Final-year Computer Science student at Ton Duc Thang University and an aspiring AI Engineer & Data Analyst based in Ho Chi Minh City. I started out as a Technical Engineer, diagnosing hardware, software, and network issues and keeping systems running with minimal downtime, and in 2026 I built two POS financial systems for Thazin & Cherry English Centre and EDUbridge Private School. I’m now channeling that problem-solving mindset into machine learning, data analysis, and AI-powered tools.",
 };
 
 export const EDUCATION: TimelineItem[] = [
@@ -38,7 +38,7 @@ export const EDUCATION: TimelineItem[] = [
     points: [
       "Final year, focused on AI, data analysis, and software engineering.",
       "TDTU scholarship (2023–2027): 50% tuition fee and free dormitory.",
-      "Academic Excellence Scholarship — Semester 2, 2024–2025 (Faculty of Information Technology, Certificate of Merit).",
+      "Academic Excellence Scholarship, Semester 2, 2024–2025 (Faculty of Information Technology, Certificate of Merit).",
     ],
   },
   {
@@ -46,7 +46,7 @@ export const EDUCATION: TimelineItem[] = [
     org: "Technological University, Kyaukse",
     period: "Dec 2014 – Dec 2019",
     points: [
-      "Capstone: Elevator Control System — PLC programming for floor selection and safety features.",
+      "Capstone: an elevator control system, with PLC programming for floor selection and safety features.",
     ],
   },
   {
@@ -59,11 +59,11 @@ export const EDUCATION: TimelineItem[] = [
 
 export const EXPERIENCE: TimelineItem[] = [
   {
-    title: "Software Developer — POS Financial Systems",
-    org: "Thazin & Cherry English Centre · EDUbridge Private School",
+    title: "Software Developer, POS Financial Systems",
+    org: "Thazin & Cherry English Centre and EDUbridge Private School",
     period: "2026 – Present",
     points: [
-      "Designed and built two POS financial systems — one for each school — to manage payments, billing, and financial records.",
+      "Designed and built two POS financial systems, one for each school, to manage payments, billing, and financial records.",
       "Tailored each system to the institution’s workflow, streamlining day-to-day financial operations.",
     ],
   },
@@ -87,36 +87,36 @@ export const EXPERIENCE: TimelineItem[] = [
 export const PROJECTS: ProjectItem[] = [
   {
     title: "Student Dropout Prediction & Alert System",
-    meta: "Educational Data Mining · ML",
+    meta: "Educational data mining",
     tags: ["Python", "scikit-learn", "XGBoost", "SHAP", "Streamlit", "Pandas"],
     repo: "https://github.com/ZaidenxThiha/Student-Dropout-Prediction-and-Alert-System",
     points: [
-      "Early-warning dashboard combining two ML models — academic pass/fail (Random Forest on UCI Student Performance) and dropout risk (XGBoost on OULA engagement data).",
+      "Early-warning dashboard combining two ML models: academic pass/fail (Random Forest on UCI Student Performance) and dropout risk (XGBoost on OULA engagement data).",
       "Generates SHAP-based explanations for every prediction and produces parent-facing alert notifications.",
       "Interactive Streamlit dashboard with KPIs, ROC/threshold tuning, and a what-if simulator.",
     ],
   },
   {
-    title: "POS & School Management System — Thazin & Cherry",
-    meta: "2026 · Next.js · Vercel Postgres",
+    title: "POS & School Management System for Thazin & Cherry",
+    meta: "2026",
     tags: ["Next.js 15", "TypeScript", "Vercel Postgres", "PostgreSQL", "RLS", "Python (ETL)"],
     repo: "https://github.com/ZaidenxThiha/tc-school-mgmt",
     points: [
-      "Full internal admin system for an ESL school — students, enrolment, billing & payments, scheduling, payroll, attendance, inventory, and events.",
+      "Full internal admin system for an ESL school: students, enrolment, billing & payments, scheduling, payroll, attendance, inventory, and events.",
       "Monthly and on-demand invoice generation with a Postgres trigger that auto-reconciles invoice status when payments are recorded; CSV export and bulk actions.",
       "Role-based access (owner / admin / accounts / readonly) enforced with Postgres row-level security on Vercel Postgres.",
     ],
   },
   {
-    title: "POS Financial System — EDUbridge",
-    meta: "2026 · School finance",
+    title: "POS Financial System for EDUbridge",
+    meta: "2026",
     points: [
       "Tailored POS finance system for EDUbridge Private School, streamlining fee collection and record-keeping.",
     ],
   },
   {
     title: "Elevator Control System",
-    meta: "Technological University · PLC",
+    meta: "Technological University, Kyaukse",
     points: [
       "Programmed and tested a PLC managing floor selection and safety features.",
       "Collaborated in a team to integrate and optimize the system for reliable performance.",
