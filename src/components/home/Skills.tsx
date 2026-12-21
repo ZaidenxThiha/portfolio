@@ -1,11 +1,11 @@
 import { CORE_SKILLS, FOCUS_SKILLS, FUN } from "@/lib/portfolio";
-import { InView, SectionHeading } from "./motion";
+import { InView, SortHeading } from "./motion";
 
 export function Skills() {
   return (
     <section id="skills" className="hp-sheet hp-skills">
       <div className="hp-wrap">
-        <SectionHeading>Skills</SectionHeading>
+        <SortHeading>Skills</SortHeading>
 
         <ul className="hp-focus" aria-label="AI and data focus">
           {FOCUS_SKILLS.map((skill) => (

@@ -2,7 +2,7 @@ import { Mail, Phone } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import { ABOUT } from "@/lib/portfolio";
 import { AvatarSlot } from "./Avatar";
-import { InView } from "./motion";
+import { PathGrid } from "./PathGrid";
 
 const LINKS = [
   { icon: Mail, label: "Email", href: "mailto:gghex645@gmail.com" },
@@ -18,10 +18,13 @@ const LINKS = [
 export function Contact() {
   return (
     <section id="contact" className="hp-contact">
-      <InView className="hp-wrap hp-contact-inner">
+      <div className="hp-contact-field">
+        <PathGrid start={[0.5, 0.72]} end={[0.1, 0.55]} />
+      </div>
+      <div className="hp-wrap hp-contact-inner">
         <h2>
-          <span className="hp-mask"><span>Let&apos;s build</span></span>{" "}
-          <span className="hp-mask"><span>something useful.</span></span>
+          Let&apos;s build <br />
+          something useful.
         </h2>
         <p>I&apos;m open to AI, data, and software opportunities. Reach out anytime.</p>
         <div className="hp-links">
@@ -36,7 +39,7 @@ export function Contact() {
             </a>
           ))}
         </div>
-      </InView>
+      </div>
       <div className="hp-peek">
         <AvatarSlot name="contact" className="hp-slot-contact" />
       </div>

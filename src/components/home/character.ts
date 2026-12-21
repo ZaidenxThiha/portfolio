@@ -206,67 +206,33 @@ export interface Character {
   head: THREE.Group;
   torso: THREE.Group;
   eyes: THREE.Group;
+  legs: [THREE.Group, THREE.Group];
   /** [shoulder, elbow] for the figure's right (waving) and left arms. */
   right: [THREE.Group, THREE.Group];
   left: [THREE.Group, THREE.Group];
-  setBeam: (y: number) => void;
   dispose: () => void;
 }
 
 export function createCharacter(): Character {
-  const below = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e3);
-  const uniforms = { uBeam: { value: 1e3 }, uFeet: { value: 0 }, uTall: { value: 1 } };
   const materials: THREE.Material[] = [];
   const geometries: THREE.BufferGeometry[] = [];
 
   const solid = (color: string, roughness = 0.62, extra: THREE.MeshStandardMaterialParameters = {}) => {
     const material = new THREE.MeshStandardMaterial({
-      color, roughness, side: THREE.DoubleSide, clippingPlanes: [below], ...extra,
+      color, roughness, side: THREE.DoubleSide, ...extra,
     });
     materials.push(material);
     return material;
   };
-
-  // Hologram: contour lines by height, bright silhouettes, in the brand blue.
-  const hologram = new THREE.ShaderMaterial({
-    uniforms,
-    transparent: true,
-    vertexShader: `
-      varying vec3 vWorld; varying vec3 vNormalV; varying vec3 vView;
-      void main() {
-        vec4 world = modelMatrix * vec4(position, 1.0);
-        vec4 view = viewMatrix * world;
-        vWorld = world.xyz; vView = -view.xyz; vNormalV = normalMatrix * normal;
-        gl_Position = projectionMatrix * view;
-      }`,
-    fragmentShader: `
-      uniform float uBeam, uFeet, uTall;
-      varying vec3 vWorld; varying vec3 vNormalV; varying vec3 vView;
-      void main() {
-        if (vWorld.y < uBeam) discard;
-        float h = (vWorld.y - uFeet) / uTall;
-        float rim = pow(1.0 - abs(dot(normalize(vNormalV), normalize(vView))), 1.7);
-        float s = h * 74.0;
-        float line = 1.0 - smoothstep(0.0, 1.5, abs(fract(s) - 0.5) / fwidth(s));
-        float edge = smoothstep(0.06, 0.0, (vWorld.y - uBeam) / uTall);
-        vec3 tone = mix(vec3(0.12, 0.42, 1.0), vec3(0.42, 0.72, 1.0), h);
-        float glow = rim * 1.1 + line * 0.5 + edge;
-        gl_FragColor = vec4(tone * (0.55 + glow) + edge * 0.4, clamp(0.16 + glow, 0.0, 1.0));
-        #include <colorspace_fragment>
-      }`,
-  });
-  materials.push(hologram);
 
   const add = (
     parent: THREE.Object3D,
     geometry: THREE.BufferGeometry,
     material: THREE.Material,
     place?: (mesh: THREE.Object3D) => void,
-    ghost = true,
   ) => {
     geometries.push(geometry);
     const mesh = new THREE.Mesh(geometry, material);
-    if (ghost) mesh.add(new THREE.Mesh(geometry, hologram));
     place?.(mesh);
     parent.add(mesh);
     return mesh;
@@ -285,17 +251,21 @@ export function createCharacter(): Character {
 
   const group = new THREE.Group();
 
-  /* legs */
-  for (const side of [-1, 1]) {
-    add(group, new THREE.CapsuleGeometry(0.118, 0.5, 8, 24), trousers, (m) => {
-      m.position.set(side * 0.135, 0.45, 0);
+  /* legs, hung from the hips so he can walk */
+  const legs = [-1, 1].map((side) => {
+    const hip = new THREE.Group();
+    hip.position.set(side * 0.135, 0.74, 0);
+    group.add(hip);
+    add(hip, new THREE.CapsuleGeometry(0.118, 0.5, 8, 24), trousers, (m) => {
+      m.position.set(0, -0.29, 0);
     });
-    add(group, new THREE.CapsuleGeometry(0.098, 0.13, 10, 24), shoe, (m) => {
+    add(hip, new THREE.CapsuleGeometry(0.098, 0.13, 10, 24), shoe, (m) => {
       m.rotation.x = Math.PI / 2;
-      m.position.set(side * 0.145, 0.085, 0.06);
+      m.position.set(side * 0.01, -0.655, 0.06);
       m.scale.set(1.05, 1, 0.85);
     });
-  }
+    return hip;
+  }) as [THREE.Group, THREE.Group];
 
   /* torso */
   const torso = new THREE.Group();
@@ -313,10 +283,10 @@ export function createCharacter(): Character {
     });
   }
   for (const y of [1.27, 1.17, 1.07]) {
-    add(torso, new THREE.SphereGeometry(0.008, 10, 8), metal, (m) => m.position.set(0, y, torsoZ(0, y) + 0.01), false);
+    add(torso, new THREE.SphereGeometry(0.008, 10, 8), metal, (m) => m.position.set(0, y, torsoZ(0, y) + 0.01));
   }
   for (const y of [0.9, 0.81]) {
-    add(torso, new THREE.SphereGeometry(0.014, 12, 8), shoe, (m) => m.position.set(0.02, y, torsoZ(0, y) + 0.004), false);
+    add(torso, new THREE.SphereGeometry(0.014, 12, 8), shoe, (m) => m.position.set(0.02, y, torsoZ(0, y) + 0.004));
   }
   add(torso, new THREE.CylinderGeometry(0.095, 0.11, 0.2, 28), skin, (m) => m.position.set(0, 1.46, 0.005));
 
@@ -373,7 +343,7 @@ export function createCharacter(): Character {
       m.rotation.z = -s * 0.12;
     });
   }
-  add(skull, new THREE.SphereGeometry(0.012, 12, 10), white, (m) => m.position.set(0.4, -0.115, 0.025), false);
+  add(skull, new THREE.SphereGeometry(0.012, 12, 10), white, (m) => m.position.set(0.4, -0.115, 0.025));
   add(skull, new THREE.SphereGeometry(0.048, 24, 18), skin, (m) => {
     m.position.set(0, -0.085, faceZ(0, -0.085) + 0.012);
     m.scale.set(1.05, 0.8, 0.8);
@@ -395,7 +365,7 @@ export function createCharacter(): Character {
       m.position.set(-s * 0.006, 0, 0.0145);
       m.scale.set(1, 1.08, 0.38);
     });
-    add(eye, new THREE.SphereGeometry(0.01, 12, 10), white, (m) => m.position.set(0.012, 0.014, 0.028), false);
+    add(eye, new THREE.SphereGeometry(0.01, 12, 10), white, (m) => m.position.set(0.012, 0.014, 0.028));
     const brow = new THREE.CatmullRomCurve3(
       [[0.072, 0.148], [0.13, 0.172], [0.19, 0.163], [0.225, 0.14]].map(
         ([bx, by]) => new THREE.Vector3(s * bx, by, faceZ(s * bx, by) + 0.004),
@@ -428,7 +398,7 @@ export function createCharacter(): Character {
     frame.rotation.y = s * 0.2;
     glasses.add(frame);
     add(frame, new THREE.TubeGeometry(rim, 96, 0.0065, 8, true), metal);
-    add(frame, new THREE.ShapeGeometry(shape), lens, undefined, false);
+    add(frame, new THREE.ShapeGeometry(shape), lens);
     const temple = new THREE.CatmullRomCurve3([
       new THREE.Vector3(s * 0.25, 0.03, -0.045),
       new THREE.Vector3(s * 0.352, 0.028, -0.13),
@@ -442,13 +412,7 @@ export function createCharacter(): Character {
   add(glasses, new THREE.TubeGeometry(bridge, 12, 0.0065, 8), metal);
 
   return {
-    group, head, torso, eyes, right, left,
-    setBeam(y) {
-      below.constant = y;
-      uniforms.uBeam.value = y;
-      uniforms.uFeet.value = group.position.y;
-      uniforms.uTall.value = HEIGHT * group.scale.y;
-    },
+    group, head, torso, eyes, legs, right, left,
     dispose() {
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());

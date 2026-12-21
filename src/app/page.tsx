@@ -1,8 +1,8 @@
 import { Gabarito } from "next/font/google";
-import { FluidCursor } from "@/components/FluidCursor";
 import { Avatar } from "@/components/home/Avatar";
 import { Contact } from "@/components/home/Contact";
-import { HeroStage } from "@/components/home/HeroStage";
+import { DataStory } from "@/components/home/DataStory";
+import { Hero } from "@/components/home/Hero";
 import { Journey } from "@/components/home/Journey";
 import { SiteNav } from "@/components/home/SiteNav";
 import { Skills } from "@/components/home/Skills";
@@ -17,11 +17,9 @@ export default async function Home() {
   return (
     <main className={`hp ${display.variable}`}>
       <SiteNav />
-      <div className="hp-fluid">
-        <FluidCursor tone="blue" />
-      </div>
       <Avatar />
-      <HeroStage />
+      <Hero />
+      <DataStory />
       <Work repos={repos} />
       <Journey />
       <Skills />

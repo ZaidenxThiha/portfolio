@@ -20,14 +20,7 @@ interface PointerPrototype {
   color: { r: number; g: number; b: number };
 }
 
-/** Tints for `tone="blue"`, the one brand hue used on the home page. */
-const BLUES = [
-  [0.004, 0.44, 0.89],
-  [0.22, 0.6, 1],
-  [0.02, 0.25, 0.62],
-];
-
-export function FluidCursor({ tone = "mixed" }: { tone?: "mixed" | "blue" }) {
+export function FluidCursor() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -534,8 +527,7 @@ export function FluidCursor({ tone = "mixed" }: { tone?: "mixed" | "blue" }) {
     }
 
     function generateColor() {
-      const colors = tone === "blue" ? BLUES : PALETTE;
-      const c = colors[Math.floor(Math.random() * colors.length)];
+      const c = PALETTE[Math.floor(Math.random() * PALETTE.length)];
       const intensity = 0.32;
       return { r: c[0] * intensity, g: c[1] * intensity, b: c[2] * intensity };
     }
@@ -611,7 +603,7 @@ export function FluidCursor({ tone = "mixed" }: { tone?: "mixed" | "blue" }) {
       window.removeEventListener("mousedown", handleFirstMouseDown);
       window.removeEventListener("touchmove", handleTouchMove);
     };
-  }, [tone]);
+  }, []);
 
   return (
     <div className="pointer-events-none fixed top-0 left-0 z-0 h-screen w-screen">
