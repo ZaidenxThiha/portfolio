@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowUp, ChevronDown, Smile } from "lucide-react";
 import { QUICK_ACTIONS } from "@/lib/quick-actions";
@@ -22,29 +22,46 @@ export function ChatClient() {
   const [showQuestions, setShowQuestions] = useState(true);
   const endRef = useRef<HTMLDivElement | null>(null);
   const handledInitial = useRef(false);
+  const responseTimers = useRef<Set<number>>(new Set());
+  const pendingResponses = useRef(0);
 
-  function ask(query: string) {
+  const ask = useCallback((query: string) => {
     const q = query.trim();
     if (!q) return;
     setMessages((prev) => [...prev, { id: nextId(), role: "user", content: q }]);
+    pendingResponses.current += 1;
     setThinking(true);
-    window.setTimeout(() => {
-      setThinking(false);
+    const timer = window.setTimeout(() => {
+      responseTimers.current.delete(timer);
+      pendingResponses.current -= 1;
+      setThinking(pendingResponses.current > 0);
       setMessages((prev) => [
         ...prev,
         { id: nextId(), role: "assistant", content: getMockResponse(q) },
       ]);
     }, 1200);
-  }
+    responseTimers.current.add(timer);
+  }, []);
+
+  useEffect(() => {
+    const timers = responseTimers.current;
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers.clear();
+      pendingResponses.current = 0;
+    };
+  }, []);
 
   // Fire the query that came from the landing page once (deferred so we don't
   // call setState synchronously inside the effect body).
   useEffect(() => {
     if (handledInitial.current || !initialQuery) return;
-    handledInitial.current = true;
-    const t = window.setTimeout(() => ask(initialQuery), 0);
+    const t = window.setTimeout(() => {
+      handledInitial.current = true;
+      ask(initialQuery);
+    }, 0);
     return () => window.clearTimeout(t);
-  }, [initialQuery]);
+  }, [ask, initialQuery]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -119,6 +136,10 @@ export function ChatClient() {
             <button
               type="button"
               aria-label="More questions"
+              onClick={() => {
+                const next = QUICK_ACTIONS[Math.floor(Math.random() * QUICK_ACTIONS.length)];
+                ask(next.query);
+              }}
               className="liquid-glass inline-flex h-10 w-10 items-center justify-center rounded-full text-neutral-700"
             >
               <Smile className="h-5 w-5" />

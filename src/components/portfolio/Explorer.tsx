@@ -11,8 +11,11 @@ import {
   ArrowUpRight,
   Star,
 } from "lucide-react";
-import { QUICK_ACTIONS } from "@/lib/quick-actions";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
+import {
+  PORTFOLIO_SECTIONS,
+  type PortfolioSection,
+} from "@/lib/portfolio-navigation";
 import {
   ABOUT,
   EDUCATION,
@@ -27,8 +30,8 @@ import {
 import type { RepoCard } from "@/lib/github";
 
 interface ExplorerProps {
-  active: string;
-  onSelect: (label: string) => void;
+  active: PortfolioSection;
+  onSelect: (label: PortfolioSection) => void;
   repos: RepoCard[];
 }
 
@@ -54,15 +57,17 @@ export function Explorer({ active, onSelect, repos }: ExplorerProps) {
   }, [active]);
 
   const accent =
-    QUICK_ACTIONS.find((a) => a.label === active)?.color ?? "#0171E3";
+    PORTFOLIO_SECTIONS.find((section) => section.label === active)?.color ??
+    "#0171E3";
 
   return (
     <div className="mx-auto w-full max-w-3xl">
-      {/* Tab bar with sliding liquid indicator */}
       <div className="sticky top-4 z-20 mb-8 flex justify-center px-2">
         <div
           ref={rowRef}
-          className="liquid-glass relative flex w-full max-w-md flex-wrap justify-center gap-1 rounded-3xl p-1.5 sm:w-auto sm:max-w-full sm:flex-nowrap sm:rounded-full"
+          role="tablist"
+          aria-label="Portfolio sections"
+          className="liquid-glass relative flex w-full max-w-sm flex-nowrap justify-center gap-1 rounded-full p-1.5 sm:w-auto sm:max-w-full"
         >
           <span
             className="liquid-indicator"
@@ -73,7 +78,7 @@ export function Explorer({ active, onSelect, repos }: ExplorerProps) {
               opacity: indicator.width ? 1 : 0,
             }}
           />
-          {QUICK_ACTIONS.map(({ label, icon: Icon, color }) => {
+          {PORTFOLIO_SECTIONS.map(({ label, icon: Icon, color }) => {
             const isActive = active === label;
             return (
               <button
@@ -83,14 +88,14 @@ export function Explorer({ active, onSelect, repos }: ExplorerProps) {
                 }}
                 type="button"
                 onClick={() => onSelect(label)}
-                aria-pressed={isActive}
-                aria-label={label}
-                title={label}
-                className="relative z-[1] inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-colors"
+                role="tab"
+                aria-selected={isActive}
+                aria-controls="portfolio-panel"
+                className="relative z-[1] inline-flex flex-1 shrink-0 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-colors sm:flex-none"
               >
                 <Icon size={18} color={isActive ? color : "#9ca3af"} />
                 <span
-                  className={`hidden sm:inline ${
+                  className={`${
                     isActive ? "text-neutral-900" : "text-neutral-500"
                   }`}
                 >
@@ -102,17 +107,24 @@ export function Explorer({ active, onSelect, repos }: ExplorerProps) {
         </div>
       </div>
 
-      {/* Animated content panel — re-mounts (key) so the glass-in plays on switch */}
       <div
         key={active}
+        id="portfolio-panel"
+        role="tabpanel"
+        aria-live="polite"
         className="animate-glass-in liquid-glass rounded-3xl p-7 sm:p-10"
         style={{ borderTopColor: accent }}
       >
-        {active === "Me" && <MePanel />}
-        {active === "Projects" && <ProjectsPanel repos={repos} />}
+        {active === "About" && <AboutPanel />}
+        {active === "Work" && <ProjectsPanel repos={repos} />}
         {active === "Skills" && <SkillsPanel accent={accent} />}
-        {active === "Fun" && <FunPanel />}
-        {active === "Contact" && <ContactPanel accent={accent} />}
+      </div>
+
+      <div
+        id="contact"
+        className="liquid-glass mt-8 scroll-mt-24 rounded-3xl p-7 sm:p-10"
+      >
+        <ContactPanel accent="#0171E3" />
       </div>
     </div>
   );
@@ -124,7 +136,7 @@ function PanelHeading({ children }: { children: React.ReactNode }) {
   return <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{children}</h2>;
 }
 
-function MePanel() {
+function AboutPanel() {
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -148,6 +160,22 @@ function MePanel() {
           <GraduationCap className="h-5 w-5 text-neutral-500" /> Education
         </h3>
         <Timeline items={EDUCATION} />
+      </div>
+
+      <div>
+        <h3 className="mb-3 inline-flex items-center gap-2 text-lg font-semibold">
+          <Sparkles className="h-5 w-5 text-neutral-500" /> Beyond work
+        </h3>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {FUN.map((item) => (
+            <div
+              key={item}
+              className="rounded-2xl bg-neutral-50 px-5 py-4 text-sm text-neutral-700"
+            >
+              {item}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -207,7 +235,7 @@ function ProjectsPanel({ repos }: { repos: RepoCard[] }) {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <PanelHeading>Projects</PanelHeading>
+        <PanelHeading>Selected projects</PanelHeading>
         <div className="mt-4 grid items-start gap-4 sm:grid-cols-2">
           {PROJECTS.map((p) => (
             <ProjectCard key={p.title} p={p} />
@@ -317,24 +345,6 @@ function SkillsPanel({ accent }: { accent: string }) {
   );
 }
 
-function FunPanel() {
-  return (
-    <div>
-      <PanelHeading>Fun</PanelHeading>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        {FUN.map((f) => (
-          <div
-            key={f}
-            className="rounded-2xl bg-neutral-50 px-5 py-4 text-neutral-700"
-          >
-            {f}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function ContactPanel({ accent }: { accent: string }) {
   const items = [
     { icon: Mail, label: ABOUT.name, value: "gghex645@gmail.com", href: "mailto:gghex645@gmail.com" },
@@ -345,11 +355,11 @@ function ContactPanel({ accent }: { accent: string }) {
   ];
   return (
     <div>
-      <PanelHeading>Get in touch</PanelHeading>
+      <PanelHeading>Let&apos;s build something useful</PanelHeading>
       <p className="mt-3 text-neutral-600">
-        I’m open to opportunities and collaborations — reach out anytime.
+        I&apos;m open to AI, data, and software opportunities—reach out anytime.
       </p>
-      <div className="mt-5 divide-y divide-neutral-100">
+      <div className="mt-5 grid gap-2 sm:grid-cols-2">
         {items.map(({ icon: Icon, label, value, href }) => {
           const inner = (
             <>
@@ -369,12 +379,15 @@ function ContactPanel({ accent }: { accent: string }) {
               href={href}
               target={href.startsWith("http") ? "_blank" : undefined}
               rel="noopener noreferrer"
-              className="flex items-center gap-3 py-3 transition-colors hover:text-neutral-900"
+              className="flex min-w-0 items-center gap-3 rounded-2xl bg-neutral-50/80 p-3 transition-colors hover:bg-neutral-100"
             >
               {inner}
             </a>
           ) : (
-            <div key={label} className="flex items-center gap-3 py-3">
+            <div
+              key={label}
+              className="flex min-w-0 items-center gap-3 rounded-2xl bg-neutral-50/80 p-3"
+            >
               {inner}
             </div>
           );

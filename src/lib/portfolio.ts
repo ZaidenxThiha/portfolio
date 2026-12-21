@@ -34,8 +34,12 @@ export const EDUCATION: TimelineItem[] = [
   {
     title: "BSc, Computer Science",
     org: "Ton Duc Thang University, Ho Chi Minh City",
-    period: "Sept 2023 – Present",
-    points: ["Final year, focused on AI, data analysis, and software engineering."],
+    period: "Sept 2023 – 2027",
+    points: [
+      "Final year, focused on AI, data analysis, and software engineering.",
+      "TDTU scholarship (2023–2027): 50% tuition fee and free dormitory.",
+      "Academic Excellence Scholarship — Semester 2, 2024–2025 (Faculty of Information Technology, Certificate of Merit).",
+    ],
   },
   {
     title: "BE, Electronics (5th year)",
@@ -94,13 +98,13 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     title: "POS & School Management System — Thazin & Cherry",
-    meta: "2026 · Next.js · Supabase",
-    tags: ["Next.js 15", "TypeScript", "Supabase", "PostgreSQL", "RLS", "Python (ETL)"],
+    meta: "2026 · Next.js · Vercel Postgres",
+    tags: ["Next.js 15", "TypeScript", "Vercel Postgres", "PostgreSQL", "RLS", "Python (ETL)"],
     repo: "https://github.com/ZaidenxThiha/tc-school-mgmt",
     points: [
       "Full internal admin system for an ESL school — students, enrolment, billing & payments, scheduling, payroll, attendance, inventory, and events.",
       "Monthly and on-demand invoice generation with a Postgres trigger that auto-reconciles invoice status when payments are recorded; CSV export and bulk actions.",
-      "Role-based access (owner / admin / accounts / readonly) enforced with Supabase Auth and Row-Level-Security policies.",
+      "Role-based access (owner / admin / accounts / readonly) enforced with Postgres row-level security on Vercel Postgres.",
     ],
   },
   {
@@ -141,8 +145,8 @@ export const FOCUS_SKILLS: string[] = [
 ];
 
 export const FUN: string[] = [
-  "Tinkering with hardware and electronics 🔧",
-  "Exploring Ho Chi Minh City on two wheels 🛵",
-  "Turning random datasets into charts for fun 📊",
-  "Always picking up a new tool or language 📚",
+  "Tinkering with hardware and electronics",
+  "Exploring Ho Chi Minh City on two wheels",
+  "Turning random datasets into charts for fun",
+  "Always picking up a new tool or language",
 ];

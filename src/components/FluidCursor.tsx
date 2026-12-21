@@ -26,6 +26,7 @@ export function FluidCursor() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const config = {
       SIM_RESOLUTION: 128,

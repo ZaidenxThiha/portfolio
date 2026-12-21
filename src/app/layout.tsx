@@ -24,8 +24,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.variable} bg-background min-h-screen font-sans antialiased`}>
+    <html lang="en" className={inter.variable} data-scroll-behavior="smooth">
+      <body className="bg-background min-h-screen font-sans antialiased">
         {children}
       </body>
     </html>

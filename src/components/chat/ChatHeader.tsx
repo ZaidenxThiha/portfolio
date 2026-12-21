@@ -1,26 +1,26 @@
-import { Info } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { HeroMemoji } from "@/components/HeroMemoji";
 
-/** Chat top bar: talking memoji video (center), info (right). */
+/** Chat top bar with the same transparent, interactive Memoji as the portfolio. */
 export function ChatHeader() {
   return (
-    <header className="relative flex items-center justify-center px-6 pt-6 pb-2">
-      <div className="h-14 w-14 overflow-hidden">
-        <video
-          src="/videos/final_memojis.webm"
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="h-full w-full scale-[1.8] object-contain"
-        />
+    <header className="relative px-4 pt-4 pb-1 sm:px-6 sm:pt-5">
+      <div className="mx-auto flex w-full max-w-3xl items-center justify-between">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 rounded-full bg-white/65 px-3.5 py-2 text-sm font-semibold text-neutral-700 shadow-sm backdrop-blur-xl transition-colors hover:bg-white hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Portfolio
+        </Link>
+        <span className="text-sm font-semibold text-neutral-500">
+          Ask Thiha
+        </span>
       </div>
-      <button
-        type="button"
-        aria-label="Information"
-        className="fixed top-8 right-6 z-[51] flex h-9 w-9 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-100"
-      >
-        <Info className="h-5 w-5" />
-      </button>
+      <div className="-mt-3 sm:-mt-5">
+        <HeroMemoji variant="chat" />
+      </div>
     </header>
   );
 }
