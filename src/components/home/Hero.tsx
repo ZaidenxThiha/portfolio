@@ -1,32 +1,10 @@
-"use client";
-
-import { useEffect, useRef } from "react";
 import { ChatInput } from "@/components/ChatInput";
 import { AvatarSlot } from "./Avatar";
-import { clamp01 } from "./motion";
 import { PathGrid } from "./PathGrid";
-import { sceneState } from "./scene-state";
 
 export function Hero() {
-  const ref = useRef<HTMLElement>(null);
-
-  // Tells the character how far the hero has scrolled away.
-  useEffect(() => {
-    const update = () => {
-      const bottom = ref.current?.getBoundingClientRect().bottom ?? 0;
-      sceneState.lift = clamp01(1 - bottom / window.innerHeight);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-
   return (
-    <section ref={ref} className="hp-hero" id="top">
+    <section className="hp-hero" id="top">
       <div className="hp-hero-field">
         <PathGrid start={[0.06, 0.94]} end={[0.9, 0.36]} />
       </div>

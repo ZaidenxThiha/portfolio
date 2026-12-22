@@ -159,8 +159,8 @@ export function PathGrid({ start, end }: { start: [number, number]; end: [number
       run(first);
     };
 
-    const onPointer = (event: PointerEvent) => {
-      if (event.type === "pointermove" && performance.now() - began < 420) return;
+    const onPointer = (event: PointerEvent | MouseEvent) => {
+      if (event instanceof PointerEvent && event.type === "pointermove" && (event.pointerType !== "mouse" || performance.now() - began < 420)) return;
       const box = canvas.getBoundingClientRect();
       const x = event.clientX - box.left;
       const y = event.clientY - box.top;
@@ -172,13 +172,13 @@ export function PathGrid({ start, end }: { start: [number, number]; end: [number
     observer.observe(area);
     if (!reduced) {
       host.addEventListener("pointermove", onPointer, { passive: true });
-      host.addEventListener("pointerdown", onPointer, { passive: true });
+      host.addEventListener("click", onPointer);
     }
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       host.removeEventListener("pointermove", onPointer);
-      host.removeEventListener("pointerdown", onPointer);
+      host.removeEventListener("click", onPointer);
     };
   }, [reduced, startX, startY, endX, endY]);
 

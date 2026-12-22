@@ -13,11 +13,30 @@ const POINT: Pose = [-0.24, 0, 0.1, 1.5, 0, 0.3]; // left arm out, towards the d
 const smooth = THREE.MathUtils.smoothstep;
 const mix = THREE.MathUtils.lerp;
 
+/** Canvas size around the figure, as shares of his height: room to hop, wave and point. */
+const FRAME = { height: 1.22, width: 1.12, below: 0.05 };
+/** The walk from hero to story: top speed in walks per second, and strides per walk. */
+const WALK_SPEED = 0.9;
+const STRIDES = 2.4;
+
 /**
- * Draws one character on a page-wide canvas. It stands in whichever `[data-avatar]`
- * slot is on screen (or the `bust` slot on other pages), and walks from the hero to the data story as the hero leaves.
+ * Draws one character on a small canvas that lives inside the page, so the browser
+ * scrolls him natively. He stands in a `[data-avatar]` slot, and walks from the hero
+ * to the data story: scrolling sets where he is going, time sets how he gets there.
  */
-export function mountCharacter(canvas: HTMLCanvasElement, still: boolean) {
+export function mountCharacter(still: boolean) {
+  const canvas = document.createElement("canvas");
+  canvas.className = "hp-avatar";
+  canvas.setAttribute("aria-hidden", "true");
+  Object.assign(canvas.style, {
+    position: "absolute",
+    left: "0",
+    top: "0",
+    zIndex: "5",
+    maxWidth: "none",
+    pointerEvents: "none",
+    willChange: "transform",
+  });
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.toneMapping = THREE.NeutralToneMapping;
 
@@ -32,15 +51,24 @@ export function mountCharacter(canvas: HTMLCanvasElement, still: boolean) {
   rim.position.set(5, 3, -4);
   scene.add(key, rim);
 
-  const camera = new THREE.PerspectiveCamera(16, 1, 0.1, 100);
-  camera.position.z = 20;
-  const viewHeight = 2 * 20 * Math.tan(THREE.MathUtils.degToRad(8));
+  const camera = new THREE.PerspectiveCamera(16, FRAME.width / FRAME.height, 0.1, 100);
+  const frameHeight = HEIGHT * FRAME.height;
+  camera.position.set(
+    0,
+    frameHeight / 2 - HEIGHT * FRAME.below,
+    frameHeight / (2 * Math.tan(THREE.MathUtils.degToRad(8))),
+  );
 
   const figure = createCharacter();
   scene.add(figure.group);
 
-  const slot = (name: string) =>
-    document.querySelector<HTMLElement>(`[data-avatar="${name}"]`)?.getBoundingClientRect();
+  const find = (name: string) => document.querySelector<HTMLElement>(`[data-avatar="${name}"]`);
+  const bust = find("bust");
+  const hero = find("hero");
+  const stage = find("stage");
+  const contact = find("contact");
+  const pin = stage?.parentElement;
+  const story = pin?.parentElement;
   const look = { x: 0, y: 0, tx: 0, ty: 0 };
   const pose = [...WAVE] as Pose;
   let nextBlink = 2500;
@@ -48,68 +76,107 @@ export function mountCharacter(canvas: HTMLCanvasElement, still: boolean) {
   let arrivedAt = "";
   let arrived = 0;
   let last = 0;
-  let width = 0;
-  let height = 0;
 
-  const resize = () => {
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+  // Where he stands: feet position and height, measured once per layout.
+  type Spot = { x: number; y: number; h: number };
+  let host: HTMLElement | null = null;
+  let size = 0;
+  let from: Spot = { x: 0, y: 0, h: 1 };
+  let to: Spot = from;
+  let heroHeight = 1;
+
+  /** Progress of the walk (0 hero, 1 story), its speed, and the phase of his legs. */
+  const walk = { at: 0, speed: 0, phase: 0, pace: 0 };
+
+  const spot = (slot: HTMLElement, x: number, y: number): Spot => {
+    const box = slot.getBoundingClientRect();
+    return { x: box.left + box.width / 2 - x, y: box.bottom - y, h: box.height };
+  };
+
+  const measure = () => {
+    if (!host) return;
+    const box = host.getBoundingClientRect();
+    if (host === pin && hero && stage && story) {
+      const top = story.getBoundingClientRect().top;
+      from = spot(hero, box.left, top); // the hero, seen from the story before it pins
+      to = spot(stage, box.left, box.top);
+      heroHeight = top - hero.closest("section")!.getBoundingClientRect().top;
+    } else {
+      from = to = { x: host.offsetWidth / 2, y: host.offsetHeight, h: host.offsetHeight };
+    }
+    const next = Math.round(Math.max(from.h, to.h));
+    if (next === size || next === 0) return;
+    size = next;
+    const height = size * FRAME.height;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.5, 1700 / height));
+    renderer.setSize(size * FRAME.width, height);
+    canvas.style.transformOrigin = `50% ${size * (FRAME.height - FRAME.below)}px`;
   };
 
   const draw = (now: number) => {
     const delta = Math.min((now - last) / 1000, 0.05);
     last = now;
-    const hero = slot("hero");
-    const stage = slot("stage");
-    const contact = slot("contact");
-    const bust = slot("bust");
-    const standing = bust ?? (contact && contact.top < height ? contact : undefined);
-    if (!standing && (!hero || !stage)) return;
+    const view = window.innerHeight;
+    const nearContact = !!contact && contact.getBoundingClientRect().top < view * 1.25;
+    const next = bust ?? (nearContact ? contact : pin) ?? null;
+    if (!next) return;
 
-    const lift = still ? Number(!!stage && stage.top < height * 0.45) : sceneState.lift;
-    const visible = !!standing || (hero && hero.bottom > 0) || (stage && stage.bottom > 0);
-    canvas.style.visibility = visible ? "visible" : "hidden";
-    if (!visible) return;
+    let goingTo = 0;
+    if (next === pin && story) {
+      const box = story.getBoundingClientRect();
+      goingTo = still
+        ? Number(box.top < view * 0.45)
+        : smooth(1 - box.top / heroHeight, 0.08, 0.92);
+      if (host === pin && box.bottom < 0) return;
+    }
+    if (host !== next) {
+      host = next;
+      host.append(canvas);
+      measure();
+      walk.at = goingTo;
+      walk.speed = 0;
+    }
 
-    // Stand in the slot: feet on its bottom edge, scaled to its height.
-    const drop = smooth(lift, 0.02, 0.98);
-    const from = standing ?? hero!;
-    const to = standing ?? stage!;
-    const origin = canvas.getBoundingClientRect();
-    const box = {
-      x: mix(from.left + from.width / 2, to.left + to.width / 2, drop) - origin.left,
-      y: mix(from.bottom, to.bottom, drop) - origin.top,
-      h: mix(from.height, to.height, drop),
-    };
-    const unit = viewHeight / height;
+    if (still) {
+      walk.at = goingTo;
+    } else {
+      const want = Math.min(Math.max((goingTo - walk.at) * 6, -WALK_SPEED), WALK_SPEED);
+      walk.speed += (want - walk.speed) * (1 - Math.exp(-12 * delta));
+      walk.at = Math.min(Math.max(walk.at + walk.speed * delta, 0), 1);
+      const moving = Math.abs(walk.speed) > 0.03;
+      walk.pace += (Number(moving) - walk.pace) * (1 - Math.exp(-9 * delta));
+      // Legs keep a steady minimum rhythm, so slow scrolling never looks like sliding.
+      walk.phase += Math.max(Math.abs(walk.speed) * STRIDES, 1 * walk.pace) * delta * Math.PI * 2;
+    }
+
+    const x = mix(from.x, to.x, walk.at);
+    const y = mix(from.y, to.y, walk.at);
+    const scale = mix(from.h, to.h, walk.at) / size;
+    canvas.style.transform =
+      `translate3d(${x - (size * FRAME.width) / 2}px, ${y - size * (FRAME.height - FRAME.below)}px, 0) scale(${scale})`;
+
+    const standing = host !== pin;
     const { group, head, torso, eyes, legs, right, left } = figure;
-    const scale = (box.h * unit) / HEIGHT;
-    group.scale.setScalar(scale);
-    group.position.set((box.x - width / 2) * unit, (height / 2 - box.y) * unit, 0);
-
     const hop = (now - sceneState.hop) / 600;
-    if (!still && hop < 1) group.position.y += Math.sin(hop * Math.PI) * 0.16 * scale;
+    group.position.y = !still && hop < 1 ? Math.sin(hop * Math.PI) * 0.16 : 0;
 
     const t = still ? 0 : now / 1000;
     const ease = 1 - Math.exp(-7 * delta);
     look.x += (look.tx - look.x) * ease;
     look.y += (look.ty - look.y) * ease;
 
-    // Between the hero and the story he walks: the stride follows the scroll.
-    const pace = standing || still ? 0 : smooth(Math.sin(drop * Math.PI), 0, 0.45);
-    const stride = Math.sin(drop * Math.PI * 9) * pace;
-    const facing = standing ? 0 : mix(-0.18, 0.3, drop);
-    group.rotation.y = mix(facing + look.x * 0.15, -1.15, pace);
-    group.position.y += Math.abs(Math.cos(drop * Math.PI * 9)) * pace * 0.03 * scale;
+    const pace = standing || still ? 0 : walk.pace;
+    const stride = Math.sin(walk.phase) * pace;
+    const facing = standing ? 0 : mix(-0.18, 0.3, walk.at);
+    const heading = Math.sign((to.x - from.x) * walk.speed) || -1;
+    const turn = mix(facing + look.x * 0.15, heading * 1.15, pace);
+    group.rotation.y = still ? facing : mix(group.rotation.y, turn, 1 - Math.exp(-10 * delta));
+    group.position.y += Math.abs(Math.cos(walk.phase)) * pace * 0.03;
     legs[0].rotation.x = stride * 0.6;
     legs[1].rotation.x = -stride * 0.6;
 
     // He waves when he arrives and when clicked, then rests.
-    const place = standing ? "standing" : drop < 0.1 ? "hero" : drop < 0.85 ? "walk" : "stage";
+    const place = standing ? "standing" : pace > 0.4 ? "walk" : walk.at < 0.5 ? "hero" : "stage";
     if (place !== arrivedAt) {
       arrivedAt = place;
       arrived = now;
@@ -144,16 +211,17 @@ export function mountCharacter(canvas: HTMLCanvasElement, still: boolean) {
     frame = requestAnimationFrame(draw);
   };
   const onMove = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse") return;
     look.tx = (event.clientX / window.innerWidth - 0.5) * 2;
     look.ty = (event.clientY / window.innerHeight - 0.45) * 2;
   };
 
+  // Slots change size with the layout, not with a phone's address bar.
   const observer = new ResizeObserver(() => {
-    resize();
+    measure();
     if (still) once();
   });
-  observer.observe(canvas);
-  resize();
+  [bust, hero, stage, contact, pin].forEach((el) => el && observer.observe(el));
   if (still) {
     once();
     window.addEventListener("scroll", once, { passive: true });
@@ -171,5 +239,6 @@ export function mountCharacter(canvas: HTMLCanvasElement, still: boolean) {
     environment.dispose();
     pmrem.dispose();
     renderer.dispose();
+    canvas.remove();
   };
 }
