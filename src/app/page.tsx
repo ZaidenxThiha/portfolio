@@ -1,4 +1,5 @@
 import { Gabarito } from "next/font/google";
+import { Jelly } from "@/components/Jelly";
 import { Avatar } from "@/components/home/Avatar";
 import { Contact } from "@/components/home/Contact";
 import { DataStory } from "@/components/home/DataStory";
@@ -18,6 +19,7 @@ export default async function Home() {
     <main className={`hp ${display.variable}`}>
       <SiteNav />
       <Avatar />
+      <Jelly />
       <Hero />
       <DataStory />
       <Work repos={repos} />

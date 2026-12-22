@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Jelly } from "@/components/Jelly";
 import { ChatClient } from "@/components/chat/ChatClient";
 
 export default function ChatPage() {
@@ -7,6 +8,7 @@ export default function ChatPage() {
       <Suspense fallback={null}>
         <ChatClient />
       </Suspense>
+      <Jelly />
     </main>
   );
 }

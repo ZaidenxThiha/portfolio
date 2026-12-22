@@ -1,0 +1,30 @@
+/* The jellyfish drifts over the page, under the menu, and never catches a click. */
+.jelly {
+  position: fixed;
+  z-index: 200;
+  top: 0;
+  left: 0;
+  width: 4.5rem;
+  height: 4.5rem;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  will-change: transform;
+}
+.jelly-body { fill: oklch(80% 0.11 235); stroke: oklch(99% 0.005 255); stroke-width: 3; stroke-linejoin: round; }
+.jelly-shine, .jelly-smile, .jelly-line, .jelly-halo { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.jelly-shine { stroke: oklch(99% 0.005 255 / 0.8); stroke-width: 4; }
+.jelly-smile { stroke: oklch(21% 0.035 262); stroke-width: 2.2; }
+.jelly-eyes { fill: oklch(21% 0.035 262); transform-origin: 0 -9px; }
+.jelly-bell { transform-origin: 0 6px; }
+.jelly-halo { stroke: oklch(99% 0.005 255); stroke-width: 5; }
+.jelly-line { stroke: oklch(64% 0.185 254); stroke-width: 2.2; }
+.jelly-node { fill: oklch(64% 0.185 254); stroke: oklch(99% 0.005 255); stroke-width: 1.6; }
+@media (max-width: 900px) {
+  .jelly { width: 3.25rem; height: 3.25rem; }
+}
+/* Reduced motion: no drifting, so he stays away. */
+@media (prefers-reduced-motion: reduce) {
+  .jelly { display: none; }
+}
