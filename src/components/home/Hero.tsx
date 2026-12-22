@@ -28,7 +28,7 @@ export function Hero() {
   return (
     <section ref={ref} className="hp-hero" id="top">
       <div className="hp-hero-field">
-        <PathGrid start={[0.06, 0.94]} end={[0.9, 0.2]} />
+        <PathGrid start={[0.06, 0.94]} end={[0.9, 0.36]} />
       </div>
       <header className="hp-bar">
         <a href="#top">Thiha Aung</a>

@@ -5,7 +5,7 @@ import { AvatarSlot } from "./Avatar";
 import { PathGrid } from "./PathGrid";
 
 const LINKS = [
-  { icon: Mail, label: "Email", href: "mailto:gghex645@gmail.com" },
+  { icon: Mail, label: "gghex645@gmail.com", href: "mailto:gghex645@gmail.com" },
   { icon: Phone, label: "Phone", href: "tel:+84842308045" },
   { icon: GithubIcon, label: "GitHub", href: "https://github.com/ZaidenxThiha" },
   {
@@ -19,7 +19,7 @@ export function Contact() {
   return (
     <section id="contact" className="hp-contact">
       <div className="hp-contact-field">
-        <PathGrid start={[0.5, 0.72]} end={[0.1, 0.55]} />
+        <PathGrid start={[0.5, 0.72]} end={[0.1, 0.8]} />
       </div>
       <div className="hp-wrap hp-contact-inner">
         <h2>

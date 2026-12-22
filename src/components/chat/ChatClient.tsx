@@ -20,7 +20,7 @@ export function ChatClient() {
   const [thinking, setThinking] = useState(false);
   const [input, setInput] = useState("");
   const [showQuestions, setShowQuestions] = useState(true);
-  const endRef = useRef<HTMLDivElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
   const handledInitial = useRef(false);
   const responseTimers = useRef<Set<number>>(new Set());
   const pendingResponses = useRef(0);
@@ -64,7 +64,10 @@ export function ChatClient() {
   }, [ask, initialQuery]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    const list = listRef.current;
+    if (!list) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    list.scrollTo({ top: list.scrollHeight, behavior: reduced ? "auto" : "smooth" });
   }, [messages, thinking]);
 
   function onSubmit(e: React.FormEvent) {
@@ -76,42 +79,46 @@ export function ChatClient() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex h-dvh flex-col">
       <ChatHeader />
 
       {/* Messages */}
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6">
-        {messages.map((m, i) =>
-          m.role === "user" ? (
-            <div key={m.id} className="flex justify-end">
-              <div className="max-w-[80%] rounded-3xl bg-[#0171E3] px-5 py-2.5 text-white">
-                {m.content}
+      <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div role="log" aria-live="polite" className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6">
+          {messages.length === 0 && !thinking ? (
+            <p className="text-center text-neutral-600">Ask a question, or pick one below.</p>
+          ) : null}
+          {messages.map((m, i) =>
+            m.role === "user" ? (
+              <div key={m.id} className="flex justify-end">
+                <div className="max-w-[80%] rounded-3xl bg-[#0171E3] px-5 py-2.5 text-white">
+                  {m.content}
+                </div>
               </div>
+            ) : (
+              <div key={m.id} className="flex flex-col gap-4">
+                {isContactQuery(messages[i - 1]?.content ?? "") ? <ContactCard /> : null}
+                <p className="leading-relaxed text-neutral-900">{m.content}</p>
+              </div>
+            ),
+          )}
+          {thinking ? (
+            <div className="flex gap-1.5 px-1 py-2">
+              <span className="h-2 w-2 animate-bounce rounded-full bg-neutral-400 [animation-delay:-0.3s]" />
+              <span className="h-2 w-2 animate-bounce rounded-full bg-neutral-400 [animation-delay:-0.15s]" />
+              <span className="h-2 w-2 animate-bounce rounded-full bg-neutral-400" />
             </div>
-          ) : (
-            <div key={m.id} className="flex flex-col gap-4">
-              {isContactQuery(messages[i - 1]?.content ?? "") ? <ContactCard /> : null}
-              <p className="leading-relaxed text-neutral-900">{m.content}</p>
-            </div>
-          ),
-        )}
-        {thinking ? (
-          <div className="flex gap-1.5 px-1 py-2">
-            <span className="h-2 w-2 animate-bounce rounded-full bg-neutral-400 [animation-delay:-0.3s]" />
-            <span className="h-2 w-2 animate-bounce rounded-full bg-neutral-400 [animation-delay:-0.15s]" />
-            <span className="h-2 w-2 animate-bounce rounded-full bg-neutral-400" />
-          </div>
-        ) : null}
-        <div ref={endRef} />
+          ) : null}
+        </div>
       </div>
 
       {/* Bottom bar */}
-      <div className="sticky bottom-0 mx-auto w-full max-w-3xl px-4 pb-4">
-        <div className="mb-3 flex justify-center">
+      <div className="mx-auto w-full max-w-3xl shrink-0 px-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <div className="mb-1 flex justify-center">
           <button
             type="button"
             onClick={() => setShowQuestions((v) => !v)}
-            className="inline-flex items-center gap-1 text-sm text-neutral-500 transition-colors hover:text-neutral-800"
+            className="inline-flex min-h-10 items-center gap-1 text-sm text-neutral-600 transition-colors hover:text-neutral-800"
           >
             <ChevronDown
               className={`h-4 w-4 transition-transform ${showQuestions ? "" : "-rotate-180"}`}
@@ -121,13 +128,13 @@ export function ChatClient() {
         </div>
 
         {showQuestions ? (
-          <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
+          <div className="-mx-4 mb-2 flex items-center gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:justify-center">
             {QUICK_ACTIONS.map(({ label, icon: Icon, color, query }) => (
               <button
                 key={label}
                 type="button"
                 onClick={() => ask(query)}
-                className="liquid-glass inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-gray-700"
+                className="liquid-glass inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-gray-700"
               >
                 <Icon size={18} color={color} />
                 {label}
@@ -140,7 +147,7 @@ export function ChatClient() {
                 const next = QUICK_ACTIONS[Math.floor(Math.random() * QUICK_ACTIONS.length)];
                 ask(next.query);
               }}
-              className="liquid-glass inline-flex h-10 w-10 items-center justify-center rounded-full text-neutral-700"
+              className="liquid-glass inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-neutral-700"
             >
               <Smile className="h-5 w-5" />
             </button>
@@ -149,11 +156,12 @@ export function ChatClient() {
 
         <form
           onSubmit={onSubmit}
-          className="flex items-center rounded-full bg-neutral-100 py-2 pr-2 pl-6"
+          className="flex items-center rounded-full border border-neutral-400 bg-white py-1.5 pr-1.5 pl-5 focus-within:border-[#0171E3] focus-within:ring-2 focus-within:ring-[#0171E3]/30"
         >
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            aria-label="Ask Thiha about his work"
             placeholder="Ask me anything"
             className="text-md w-full border-none bg-transparent text-black placeholder:text-gray-500 focus:outline-none"
           />

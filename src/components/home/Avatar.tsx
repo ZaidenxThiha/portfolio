@@ -51,7 +51,7 @@ export function AvatarBust({ className = "" }: { className?: string }) {
   return (
     <div className={`relative mx-auto h-60 w-96 max-w-full overflow-hidden ${className}`}>
       <Avatar className="absolute inset-0 h-full w-full" />
-      <AvatarSlot name="bust" className="absolute inset-x-0 top-3 h-[27rem] cursor-pointer" />
+      <AvatarSlot name="bust" className="absolute inset-x-0 top-3 h-[180%] cursor-pointer" />
     </div>
   );
 }

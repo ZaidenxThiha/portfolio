@@ -106,6 +106,11 @@ export function DataStory() {
             </li>
           ))}
         </ol>
+        <div className="hp-progress" aria-hidden="true">
+          {STEPS.map(({ title }, i) => (
+            <i key={title} className={i <= step ? "is-done" : undefined} />
+          ))}
+        </div>
         <canvas ref={canvasRef} className="hp-data" aria-hidden="true" />
         <div data-avatar="stage" className="hp-slot-stage" />
       </div>
