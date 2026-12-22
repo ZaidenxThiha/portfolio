@@ -10,19 +10,18 @@ const REST: Pose = [-0.24, 0, 0.1, 0.78, 0, -1.75]; // left hand on the hip
 const WALK: Pose = [-0.16, 0, 0.25, 0.16, 0, -0.25];
 const POINT: Pose = [-0.24, 0, 0.1, 1.5, 0, 0.3]; // left arm out, towards the data
 
-const smooth = THREE.MathUtils.smoothstep;
 const mix = THREE.MathUtils.lerp;
 
 /** Canvas size around the figure, as shares of his height: room to hop, wave and point. */
 const FRAME = { height: 1.22, width: 1.12, below: 0.05 };
-/** The walk from hero to story: top speed in walks per second, and strides per walk. */
-const WALK_SPEED = 0.9;
-const STRIDES = 2.4;
+/** Walking pace in body heights per second, and the ground one full stride covers. */
+const WALK_SPEED = 1.1;
+const STRIDE = 0.7;
 
 /**
- * Draws one character on a small canvas that lives inside the page, so the browser
- * scrolls him natively. He stands in a `[data-avatar]` slot, and walks from the hero
- * to the data story: scrolling sets where he is going, time sets how he gets there.
+ * Draws one character on a small canvas that sits inside a `[data-avatar]` slot, so
+ * the browser scrolls him with the page. When his slot leaves the screen he moves to
+ * the next one in view, and walks in from the side at his own pace.
  */
 export function mountCharacter(still: boolean) {
   const canvas = document.createElement("canvas");
@@ -67,8 +66,6 @@ export function mountCharacter(still: boolean) {
   const hero = find("hero");
   const stage = find("stage");
   const contact = find("contact");
-  const pin = stage?.parentElement;
-  const story = pin?.parentElement;
   const look = { x: 0, y: 0, tx: 0, ty: 0 };
   const pose = [...WAVE] as Pose;
   let nextBlink = 2500;
@@ -77,34 +74,17 @@ export function mountCharacter(still: boolean) {
   let arrived = 0;
   let last = 0;
 
-  // Where he stands: feet position and height, measured once per layout.
-  type Spot = { x: number; y: number; h: number };
+
   let host: HTMLElement | null = null;
+  /** Height the canvas is drawn for; hero and story share one, so it is never rebuilt mid-page. */
   let size = 0;
-  let from: Spot = { x: 0, y: 0, h: 1 };
-  let to: Spot = from;
-  let heroHeight = 1;
-
-  /** Progress of the walk (0 hero, 1 story), its speed, and the phase of his legs. */
-  const walk = { at: 0, speed: 0, phase: 0, pace: 0 };
-
-  const spot = (slot: HTMLElement, x: number, y: number): Spot => {
-    const box = slot.getBoundingClientRect();
-    return { x: box.left + box.width / 2 - x, y: box.bottom - y, h: box.height };
-  };
+  /** Distance still to walk, in body heights (signed), with his speed and leg phase. */
+  const walk = { left: 0, speed: 0, phase: 0, pace: 0 };
 
   const measure = () => {
     if (!host) return;
-    const box = host.getBoundingClientRect();
-    if (host === pin && hero && stage && story) {
-      const top = story.getBoundingClientRect().top;
-      from = spot(hero, box.left, top); // the hero, seen from the story before it pins
-      to = spot(stage, box.left, box.top);
-      heroHeight = top - hero.closest("section")!.getBoundingClientRect().top;
-    } else {
-      from = to = { x: host.offsetWidth / 2, y: host.offsetHeight, h: host.offsetHeight };
-    }
-    const next = Math.round(Math.max(from.h, to.h));
+    const shared = host === hero || host === stage ? [hero, stage] : [host];
+    const next = Math.max(...shared.map((el) => el?.offsetHeight ?? 0));
     if (next === size || next === 0) return;
     size = next;
     const height = size * FRAME.height;
@@ -113,49 +93,56 @@ export function mountCharacter(still: boolean) {
     canvas.style.transformOrigin = `50% ${size * (FRAME.height - FRAME.below)}px`;
   };
 
+  const inView = (el: HTMLElement | null) => {
+    if (!el) return false;
+    const box = el.getBoundingClientRect();
+    return box.bottom > 0 && box.top < window.innerHeight;
+  };
+
   const draw = (now: number) => {
     const delta = Math.min((now - last) / 1000, 0.05);
     last = now;
-    const view = window.innerHeight;
-    const nearContact = !!contact && contact.getBoundingClientRect().top < view * 1.25;
-    const next = bust ?? (nearContact ? contact : pin) ?? null;
-    if (!next) return;
-
-    let goingTo = 0;
-    if (next === pin && story) {
-      const box = story.getBoundingClientRect();
-      goingTo = still
-        ? Number(box.top < view * 0.45)
-        : smooth(1 - box.top / heroHeight, 0.08, 0.92);
-      if (host === pin && box.bottom < 0) return;
-    }
-    if (host !== next) {
-      host = next;
-      host.append(canvas);
-      measure();
-      walk.at = goingTo;
-      walk.speed = 0;
-    }
-
-    if (still) {
-      walk.at = goingTo;
-    } else {
-      const want = Math.min(Math.max((goingTo - walk.at) * 6, -WALK_SPEED), WALK_SPEED);
-      walk.speed += (want - walk.speed) * (1 - Math.exp(-12 * delta));
-      walk.at = Math.min(Math.max(walk.at + walk.speed * delta, 0), 1);
-      const moving = Math.abs(walk.speed) > 0.03;
-      walk.pace += (Number(moving) - walk.pace) * (1 - Math.exp(-9 * delta));
-      // Legs keep a steady minimum rhythm, so slow scrolling never looks like sliding.
-      walk.phase += Math.max(Math.abs(walk.speed) * STRIDES, 1 * walk.pace) * delta * Math.PI * 2;
+    if (!host || !inView(host)) {
+      const next = [bust, hero, stage, contact].find(inView);
+      if (!next) return;
+      if (next !== host) {
+        const first = !host;
+        host = next;
+        host.append(canvas);
+        measure();
+        const box = host.getBoundingClientRect();
+        const centre = box.left + box.width / 2;
+        walk.left = 0;
+        walk.speed = 0;
+        walk.pace = 0;
+        if (!first && !still) {
+          // Start just outside the screen: left of the story, right of the hero.
+          if (host === stage) walk.left = -(centre / box.height + 0.5);
+          if (host === hero) walk.left = (window.innerWidth - centre) / box.height + 0.5;
+          if (walk.left) walk.pace = 1;
+        }
+      }
     }
 
-    const x = mix(from.x, to.x, walk.at);
-    const y = mix(from.y, to.y, walk.at);
-    const scale = mix(from.h, to.h, walk.at) / size;
-    canvas.style.transform =
-      `translate3d(${x - (size * FRAME.width) / 2}px, ${y - size * (FRAME.height - FRAME.below)}px, 0) scale(${scale})`;
+    // Time moves him, not the scroll: a steady pace that eases off as he arrives.
+    const heading = -Math.sign(walk.left);
+    if (walk.left) {
+      const want = Math.min(WALK_SPEED, 0.12 + Math.abs(walk.left) * 5);
+      walk.speed = walk.speed ? walk.speed + (want - walk.speed) * (1 - Math.exp(-12 * delta)) : want;
+      const gone = Math.min(walk.speed * delta, Math.abs(walk.left));
+      walk.left += heading * gone;
+      walk.phase += (gone / STRIDE) * Math.PI * 2;
+      if (Math.abs(walk.left) < 0.002) walk.left = 0;
+    }
+    const near = Math.min(Math.abs(walk.left) / 0.12, 1);
+    walk.pace += (near - walk.pace) * (1 - Math.exp(-10 * delta));
 
-    const standing = host !== pin;
+    const body = host.offsetHeight;
+    const x = host.offsetWidth / 2 + walk.left * body - (size * FRAME.width) / 2;
+    const y = body - size * (FRAME.height - FRAME.below);
+    canvas.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${body / size})`;
+
+    const standing = host !== hero && host !== stage;
     const { group, head, torso, eyes, legs, right, left } = figure;
     const hop = (now - sceneState.hop) / 600;
     group.position.y = !still && hop < 1 ? Math.sin(hop * Math.PI) * 0.16 : 0;
@@ -167,16 +154,15 @@ export function mountCharacter(still: boolean) {
 
     const pace = standing || still ? 0 : walk.pace;
     const stride = Math.sin(walk.phase) * pace;
-    const facing = standing ? 0 : mix(-0.18, 0.3, walk.at);
-    const heading = Math.sign((to.x - from.x) * walk.speed) || -1;
-    const turn = mix(facing + look.x * 0.15, heading * 1.15, pace);
+    const facing = standing ? 0 : host === hero ? -0.18 : 0.3;
+    const turn = mix(facing + look.x * 0.15, heading ? heading * 1.15 : group.rotation.y, pace);
     group.rotation.y = still ? facing : mix(group.rotation.y, turn, 1 - Math.exp(-10 * delta));
     group.position.y += Math.abs(Math.cos(walk.phase)) * pace * 0.03;
     legs[0].rotation.x = stride * 0.6;
     legs[1].rotation.x = -stride * 0.6;
 
     // He waves when he arrives and when clicked, then rests.
-    const place = standing ? "standing" : pace > 0.4 ? "walk" : walk.at < 0.5 ? "hero" : "stage";
+    const place = standing ? "standing" : pace > 0.4 ? "walk" : host === hero ? "hero" : "stage";
     if (place !== arrivedAt) {
       arrivedAt = place;
       arrived = now;
@@ -221,7 +207,7 @@ export function mountCharacter(still: boolean) {
     measure();
     if (still) once();
   });
-  [bust, hero, stage, contact, pin].forEach((el) => el && observer.observe(el));
+  [bust, hero, stage, contact].forEach((el) => el && observer.observe(el));
   if (still) {
     once();
     window.addEventListener("scroll", once, { passive: true });
